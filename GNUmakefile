@@ -8,28 +8,31 @@ MAKEFLAGS+= --warn-undefined-variables  # Warn when an undefined variable is ref
 
 UNAME:=$(shell uname)
 ifeq (${UNAME},Darwin)
-CXX=g++-15
-CC=g++-15
+  CXX=g++-16
+  CC=gcc-16
+  CXXFLAGS=-stdlib=libstdc++
+  LDFLAGS=-stdlib=libstdc++
 endif
 
-CXXFLAGS=-std=c++23 -Wall -Wextra -Wpedantic -Wunused
-LDFLAGS=-stdlib=libstdc++
+CXXFLAGS=-Wall -Wextra -Wpedantic -Wunused -Wshadow
 CPPFLAGS=-I/usr/local/include
 
 .PHONY: all clean distclean working headeronly failing format docker-build docker-run
 
-all: working headeronly # XXX failing with cmake v3.28.3
+all: working headeronly
+
 working:
-	cd module-lib && cmake --workflow --preset default --fresh && cmake --build --preset default --target install
-	# XXX cd module-exe && cmake --workflow --preset default --fresh && cmake --build --preset default --target test
+	cd module-lib && cmake --preset default -Wno-author --trace-expand --trace-source=helpers.cmake --log-level=VERBOSE \
+		&& cmake --build --preset default --target install
+	cd module-exe && cmake --preset default -Wno-author --fresh --log-level=VERBOSE && cmake --build --preset default --target test
 
 failing:
 	TEST_FORCING_MODULE_ERROR=ON $(MAKE) working
 	#XXX -run-clang-tidy -p build/module-exe
 
 headeronly:
-	cd header-lib && cmake --workflow --preset default --fresh && cmake --build --preset default --target install
-	cd header-exe && cmake --workflow --preset default --fresh && cmake --build --preset default --target test
+	cd header-lib && cmake --preset default --fresh --log-level=VERBOSE && cmake --build --preset default --target install
+	cd header-exe && cmake --preset default -Wno-author --fresh --log-level=VERBOSE && cmake --build --preset default --target test
 	#XXX -run-clang-tidy -p build/header-lib
 
 docker-run:
@@ -45,5 +48,5 @@ distclean:
 	git clean -xdf
 
 format:
-	find . -name CMakeLists.txt -o -name '*.cmake' | xargs cmake-format -i
 	git clang-format main
+	#XXX git ls-files ::*CMakeLists.txt ::*.cmake | xargs gersemi -i

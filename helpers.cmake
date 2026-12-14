@@ -75,14 +75,16 @@ function(robocin_cpp_library)
     endforeach()
   endif()
 
-  add_library(${ARG_NAME} ${ARG_HDRS} ${ARG_SRCS} ${ARG_MODS} ${CONFIG_HDRS}
-  )# add library with given name, headers, sources and modules
+  # Since CMake 4.4, policy CMP0211 restricts membership of a source file to one non-HEADERS file set per target!
+  # add library with given name, headers, sources w/o modules!
+  add_library(${ARG_NAME} ${ARG_HDRS} ${ARG_SRCS} ${CONFIG_HDRS})
   target_link_libraries(${ARG_NAME} PUBLIC ${ARG_DEPS}) # link library with given dependencies
 
   if(ARG_MODS)
     if(CMAKE_CXX_STANDARD)
-      if(CMAKE_CXX_STANDARD GREATER_EQUAL 20)
-        target_compile_features(${ARG_NAME} PUBLIC cxx_std_${CMAKE_CXX_STANDARD})
+      if(CMAKE_CXX_STANDARD GREATER_EQUAL 20 AND
+        CMAKE_CXX_STDLIB_MODULES_JSON AND CMAKE_VERSION VERSION_GREATER_EQUAL "4.5.0")
+        target_compile_features(${ARG_NAME} PUBLIC cxx_std_23)
       else()
         message(FATAL_ERROR "robocin_cpp_library: modules are only supported with C++20 or newer.")
       endif()
@@ -137,15 +139,17 @@ function(robocin_cpp_library)
     concatenate_paths("${CMAKE_INSTALL_INCLUDEDIR}" "${header_relative_path}" header_install_path)
     install(FILES ${HDR_FILE} DESTINATION "${header_install_path}")
   endforeach()
-  #  - install module files preserving the directory structure
-  foreach(MOD_FILE ${ARG_MODS})
-    get_filename_component(module_absolute_file ${MOD_FILE} ABSOLUTE)
-    get_filename_component(module_absolute_path ${module_absolute_file} DIRECTORY)
-    file(RELATIVE_PATH module_relative_path ${PROJECT_PATH} ${module_absolute_path})
 
-    concatenate_paths("${CMAKE_INSTALL_INCLUDEDIR}" "${module_relative_path}" module_install_path)
-    install(FILES ${MOD_FILE} DESTINATION "${module_install_path}")
-  endforeach()
+  # #  - install module files preserving the directory structure
+  # foreach(MOD_FILE ${ARG_MODS})
+  #   get_filename_component(module_absolute_file ${MOD_FILE} ABSOLUTE)
+  #   get_filename_component(module_absolute_path ${module_absolute_file} DIRECTORY)
+  #   file(RELATIVE_PATH module_relative_path ${PROJECT_PATH} ${module_absolute_path})
+  #
+  #   concatenate_paths("${CMAKE_INSTALL_INCLUDEDIR}" "${module_relative_path}" module_install_path)
+  #   install(FILES ${MOD_FILE} DESTINATION "${module_install_path}")
+  # endforeach()
+
   #  - install config files preserving the directory structure
   foreach(CONFIG_HDR ${CONFIG_HDRS})
     file(RELATIVE_PATH config_relative_path ${PROJECT_PATH} ${CMAKE_CURRENT_SOURCE_DIR})
@@ -178,7 +182,7 @@ function(robocin_cpp_library)
           NAMESPACE "${PROJECT_NAME}::"
           FILE "${PROJECT_NAME}Targets.cmake"
           DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}"
-          CXX_MODULES_DIRECTORY cxx_modules
+          CXX_MODULES_DIRECTORY .
   )
 
 endfunction(robocin_cpp_library)

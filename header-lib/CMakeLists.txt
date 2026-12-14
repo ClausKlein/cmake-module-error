@@ -1,10 +1,10 @@
-cmake_minimum_required(VERSION 3.28)
+cmake_minimum_required(VERSION 4.5)
 
 ########################################################################################################################
 
 project(header_lib LANGUAGES CXX)
-set(CMAKE_CXX_STANDARD 23)
 
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/bin)
 
@@ -41,8 +41,8 @@ include(../CPM.cmake)
 CPMAddPackage(
   NAME GTest
   GITHUB_REPOSITORY google/googletest
-  GIT_TAG v1.14.0
-  VERSION 1.14.0
+  GIT_TAG v1.18.0
+  VERSION 1.18.0
   OPTIONS "INSTALL_GTEST ON"
 )
 
