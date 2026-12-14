@@ -1,8 +1,8 @@
 #### Base Image
-FROM ubuntu:24.04 as setup-cpp-ubuntu-gcc
+FROM ubuntu:26.04 as setup-cpp-ubuntu-gcc
 
-# ARG CMAKE_VERSION='3.28.1'
-# ARG NINJA_VERSION='1.11.1'
+# ARG CMAKE_VERSION='4.5.1'
+# ARG NINJA_VERSION='1.13.2'
 
 # RUN apt update && apt upgrade -y
 RUN apt-get update -qq && \
@@ -10,7 +10,7 @@ RUN apt-get update -qq && \
     apt-get install -y --no-install-recommends python-is-python3 \
         git pipx busybox less vim tree symlinks nodejs npm && \
     # install setup-cpp
-    npm install -g setup-cpp@v1.7.1 && \
+    npm install -g setup-cpp@v1.11.0 && \
     # install the compiler and tools
     setup-cpp \
         --nala true \
@@ -47,7 +47,7 @@ ENTRYPOINT ["/bin/bash"]
 
 #### Building (example)
 #FIXME:
-FROM aminya/setup-cpp-ubuntu-gcc:24.04 AS builder
+FROM aminya/setup-cpp-ubuntu-gcc:26.04 AS builder
 #XXX FROM setup-cpp-ubuntu-gcc AS builder
 
 WORKDIR /home/workdir
