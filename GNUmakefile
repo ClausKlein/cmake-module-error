@@ -22,6 +22,7 @@ CPPFLAGS=-I/usr/local/include
 all: working headeronly
 
 working:
+	cmake --version
 	cd module-lib && cmake --preset default -Wno-author --trace-expand --trace-source=helpers.cmake --log-level=VERBOSE \
 		&& cmake --build --preset default --target install
 	cd module-exe && cmake --preset default -Wno-author --fresh --log-level=VERBOSE && cmake --build --preset default --target test
@@ -31,6 +32,7 @@ failing:
 	#XXX -run-clang-tidy -p build/module-exe
 
 headeronly:
+	cmake --version
 	cd header-lib && cmake --preset default --fresh --log-level=VERBOSE && cmake --build --preset default --target install
 	cd header-exe && cmake --preset default -Wno-author --fresh --log-level=VERBOSE && cmake --build --preset default --target test
 	#XXX -run-clang-tidy -p build/header-lib
