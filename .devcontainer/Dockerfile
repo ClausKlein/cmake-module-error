@@ -46,15 +46,14 @@ RUN apt-get update -qq && \
 ENTRYPOINT ["/bin/bash"]
 
 #### Building (example)
-#FIXME:
-FROM aminya/setup-cpp-ubuntu-gcc:26.04 AS builder
-#XXX FROM setup-cpp-ubuntu-gcc AS builder
+#FIXME: FROM aminya/setup-cpp-ubuntu-gcc:26.04 AS builder
+FROM setup-cpp-ubuntu-gcc AS builder
 
 WORKDIR /home/workdir
 
-# COPY . /home/app
-# WORKDIR /home/app
-# RUN bash -c 'source ~/.cpprc \
-#     && make all'
+COPY . /home/app
+WORKDIR /home/app
+RUN bash -c 'source ~/.cpprc \
+    && make all'
 
 ENTRYPOINT ["/bin/bash"]
